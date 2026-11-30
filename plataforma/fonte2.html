@@ -40,16 +40,29 @@ button{cursor:pointer}
 
 .launch-screen{position:fixed;inset:0;z-index:100;overflow:auto;background:var(--fundo);padding:clamp(24px,6vw,76px);display:grid;place-items:center}
 .launch-inner{width:min(980px,100%);margin:auto}
+.launch-brand{display:flex;align-items:center;gap:12px;margin-bottom:clamp(28px,6vh,60px)}
+.launch-brand-mark{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--oliva);color:var(--oliva)}
+.launch-brand-name{display:grid;line-height:1.05}
+.launch-brand-name strong{font:600 19px/1 var(--f-tit);letter-spacing:.02em}
+.launch-brand-name span{margin-top:4px;color:var(--tinta-2);font-size:10px;letter-spacing:.17em;text-transform:uppercase}
 .launch-screen h1{font-size:clamp(34px,6vw,66px);line-height:1.04;max-width:13ch}
-.launch-lede{max-width:66ch;font-size:17px;color:var(--tinta-2);margin:14px 0 30px}
+.launch-lede{max-width:66ch;font-size:17px;color:var(--tinta-2);margin:14px 0 22px}
+.launch-primary{min-height:48px;display:inline-flex;align-items:center;gap:18px;border:1px solid var(--oliva);background:var(--oliva);color:var(--oliva-contrast,#fff);padding:10px 18px;font-weight:600}
+.launch-primary:hover{filter:brightness(.92)}
+.launch-primary span{font-size:20px;line-height:1}
+.launch-actions{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}
+.launch-actions button{background:none;border:0;border-bottom:1px solid var(--linha-2);padding:4px 0;color:var(--tinta-2);text-align:left}
+.launch-actions button:hover{color:var(--oliva);border-color:var(--oliva)}
 .launch-menu{display:grid;gap:12px}
+.launch-back{justify-self:start;background:none;border:0;border-bottom:1px solid var(--linha-2);padding:4px 0;color:var(--tinta-2)}
 .launch-choice{width:100%;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;background:var(--prancha);border:1px solid var(--linha-2);padding:20px 24px;color:var(--tinta);box-shadow:0 3px 12px rgba(35,39,31,.06);transition:transform .18s ease-out,box-shadow .18s ease-out,border-color .18s ease-out}
 .launch-choice:hover{transform:translateY(-2px);border-color:var(--oliva);box-shadow:0 8px 20px rgba(35,39,31,.12)}
 .launch-icon{font-size:34px;text-align:center}
 .launch-title{display:block;font:600 25px/1.1 var(--f-tit);margin:0 0 3px}
 .launch-description{display:block;color:var(--tinta-2);max-width:64ch}
 .launch-action{font-weight:600;color:var(--oliva);white-space:nowrap}
-.launch-note{margin-top:22px;padding-top:12px;border-top:1px solid var(--linha);font-size:12px;color:var(--tinta-2)}
+.launch-note{margin-top:22px;padding-top:12px;border-top:1px solid var(--linha);font-size:12px;color:var(--tinta-2);max-width:75ch}
+.launch-note[hidden]{display:none}
 body:not([data-started="true"]) .cab,body:not([data-started="true"]) .module-navigation,body:not([data-started="true"]) .lab,body:not([data-started="true"]) #flow-view,body:not([data-started="true"]) .rodape{display:none}
 .module-navigation{max-width:1500px;margin:0 auto 14px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--prancha);border:1px solid var(--linha-2)}
 .module-tabs{display:flex;gap:6px;flex-wrap:wrap}
@@ -107,6 +120,30 @@ body[data-mode="scientific"] .scientific-parameters{display:block}
 .flow-d1{--flow-color:#647f4a}.flow-d2{--flow-color:#577b96}.flow-d3{--flow-color:#8a5a36}
 .flow-d4{--flow-color:#8a5a36}.flow-d5{--flow-color:#9c4a1c}.flow-d6{--flow-color:#5f6f34}
 @media(max-width:700px){.launch-screen{padding:22px}.launch-lede{font-size:15px;margin-bottom:20px}.launch-choice{grid-template-columns:42px minmax(0,1fr);gap:10px;padding:16px}.launch-icon{font-size:28px}.launch-action{grid-column:2}.module-navigation{align-items:flex-start}.mode-controls{width:100%;justify-content:space-between}.learn-insight{grid-template-columns:1fr}.learn-insight button{grid-column:1;grid-row:auto;justify-self:start}.flow-view{padding:16px 12px}}
+.launch-choice{box-shadow:none}
+.launch-menu[hidden]{display:none}
+.settings-section{padding:12px 0;border-top:1px solid var(--linha)}
+.settings-section h3{margin:0 0 8px}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.settings-grid .campo{align-content:start}
+.settings-grid input[type="color"]{width:100%;height:38px;padding:3px;background:var(--prancha);border:1px solid var(--linha-2)}
+.settings-reset{margin-top:12px}
+.about-credit{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 12px;margin:12px 0}
+.about-credit dt{font-weight:600;color:var(--oliva)}
+.about-credit dd{margin:0}
+.about-reference{padding:10px 0;border-top:1px solid var(--linha)}
+.about-reference p{margin:3px 0}
+.about-reference small{color:var(--tinta-2)}
+#m-aj,#m-about{z-index:110}
+.seg button[aria-pressed="true"],.lnk.chave[aria-pressed="true"],.dominio .selo:not(.exp){color:var(--oliva-contrast,#fff)}
+html[data-size="large"] body{font-size:16px}
+html[data-size="largest"] body{font-size:18px}
+html[data-density="compact"] .pr{padding:10px 11px 12px}
+html[data-density="compact"] .lab{gap:10px}
+html[data-density="compact"] .secao{margin-top:10px}
+html[data-density="compact"] .module-navigation{padding:5px 7px}
+html[data-heading-font="system"]{--f-tit:var(--f-sans)}
+html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 @media(max-width:700px){.core-flow-node summary{grid-template-columns:42px minmax(0,1fr) 20px;gap:9px;padding:12px}.core-flow-details{padding:0 12px 14px}.core-flow-details dl{grid-template-columns:1fr;gap:2px}.core-flow-details dd{margin-bottom:7px}}
 @media(max-width:700px){.mode-controls{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}.mode-controls select{width:100%;min-width:0}.mode-controls button{justify-self:start;text-align:left}}
 
@@ -391,9 +428,14 @@ body.explicar .lab *:hover{outline:1px dashed var(--oliva)}
 
 <section class="launch-screen" id="launch-screen" aria-labelledby="launch-title">
   <div class="launch-inner">
-  <h1 id="launch-title">Como você quer explorar o 3-PG?</h1>
-  <p class="launch-lede">Escolha um caminho. Nos dois, você pode acompanhar uma simulação do 3-PG original e entender como as condições do ambiente e do povoamento se relacionam com a resposta da floresta.</p>
-  <div class="launch-menu" role="group" aria-label="Modos de uso">
+  <div class="launch-brand">
+    <span class="launch-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30" fill="none"><path d="M16 27V7m0 12c-5 0-9-3-10-8 5-.4 9 2 10 8Zm0-5c0-5 3-9 8-11 1 5-1 9-8 11Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 27h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    <span class="launch-brand-name"><strong>Akademia Florestal</strong><span>Simulador 3-PG</span></span>
+  </div>
+  <h1 id="launch-title">Acompanhe o crescimento de uma floresta.</h1>
+  <p class="launch-lede">Explore o modelo 3-PG, altere cenários e observe como clima, povoamento e processos ecofisiológicos se relacionam com os resultados simulados.</p>
+  <button class="launch-primary" id="launch-start" type="button" aria-expanded="false" aria-controls="launch-menu">Iniciar simulador <span aria-hidden="true">→</span></button>
+  <div class="launch-menu" id="launch-menu" role="group" aria-label="Escolha como iniciar" hidden>
     <button class="launch-choice" type="button" data-start-mode="learn">
       <span class="launch-icon" aria-hidden="true">🌱</span>
       <span><span class="launch-title">Modo Aprender</span><span class="launch-description">“Como uma floresta cresce?” Comece por um exemplo pronto, explore as variáveis principais e veja explicações junto aos resultados.</span></span>
@@ -404,8 +446,13 @@ body.explicar .lab *:hover{outline:1px dashed var(--oliva)}
       <span><span class="launch-title">Modo Científico</span><span class="launch-description">Explore o simulador com os parâmetros completos usados pelo 3-PGpjs e os controles de cenário, para estudantes, pesquisadores e profissionais.</span></span>
       <span class="launch-action">Abrir parâmetros →</span>
     </button>
+    <button class="launch-back" id="launch-back" type="button">Voltar</button>
   </div>
-  <p class="launch-note">A desfolha é uma extensão opcional, separada do 3-PG original. Você a encontrará em uma aba própria depois de entrar no simulador.</p>
+  <div class="launch-actions" aria-label="Mais opções">
+    <button id="launch-settings" type="button">Configurações</button>
+    <button id="launch-about" type="button">Referências e créditos</button>
+  </div>
+  <p class="launch-note">O simulador inicia pelo núcleo original do 3-PG. A desfolha é uma extensão opcional, identificada em uma área separada.</p>
   </div>
 </section>
 
@@ -413,7 +460,7 @@ body.explicar .lab *:hover{outline:1px dashed var(--oliva)}
   <div><div class="rot">Akademia Florestal · laboratório de modelagem ecofisiológica</div>
     <h1>Simulador 3-PG de <em>Eucalyptus</em></h1>
   <p>Explore o crescimento mensal de povoamentos de eucalipto e acompanhe como o 3-PG transforma entradas em resultados.</p></div>
-  <nav><button class="lnk chave" id="bt-curso" type="button">Laboratório 3-PG</button><button class="lnk" id="bt-conceitos" type="button">Conceitos</button><button class="lnk chave" id="bt-explicar" type="button" aria-pressed="false">Modo explicar</button><button class="lnk" id="bt-cubagem" type="button">Cubagem e toras</button><button class="lnk" id="bt-tour" type="button">Tutorial guiado</button><button class="lnk" id="bt-valid" type="button">Evidências e métricas</button><button class="lnk chave" id="bt-material" type="button">Material do TCC</button></nav>
+  <nav><button class="lnk chave" id="bt-curso" type="button">Laboratório 3-PG</button><button class="lnk" id="bt-conceitos" type="button">Conceitos</button><button class="lnk chave" id="bt-explicar" type="button" aria-pressed="false">Modo explicar</button><button class="lnk" id="bt-cubagem" type="button">Cubagem e toras</button><button class="lnk" id="bt-tour" type="button">Tutorial guiado</button><button class="lnk" id="bt-valid" type="button">Evidências e métricas</button><button class="lnk chave" id="bt-material" type="button">Material do TCC</button><button class="lnk" id="bt-config" type="button">Configurações</button><button class="lnk" id="bt-about" type="button">Referências e créditos</button></nav>
 </header>
 
 <nav class="module-navigation" id="module-navigation" aria-label="Módulos do simulador">
@@ -526,7 +573,7 @@ body.explicar .lab *:hover{outline:1px dashed var(--oliva)}
       <div class="madeiras">
         <button class="madeira ipe" id="bt-simular" type="button">Simular</button>
         <button class="madeira aroeira" id="bt-exportar" type="button">Exportar</button>
-        <button class="madeira mulato" id="bt-ajustes" type="button">Ajustes</button>
+        <button class="madeira mulato" id="bt-ajustes" type="button">Configurações</button>
         <button class="madeira ipe" id="bt-toras" type="button">Toras</button>
       </div>
       <span class="mini" id="estado-sim"></span>
@@ -587,14 +634,37 @@ body.explicar .lab *:hover{outline:1px dashed var(--oliva)}
   <textarea id="csv" readonly></textarea>
   <div style="display:flex;gap:10px;margin-top:8px;align-items:center"><button class="btn-s p" id="bt-copiar" type="button">Copiar tabela</button><span class="mini" id="copiado"></span></div>
 </div></div>
-<div class="modal" id="m-aj" hidden><div class="pr" role="dialog" aria-modal="true" aria-label="Ajustes">
-  <div class="pr-cab"><h2>Ajustes de exibição</h2><button class="fechar" data-fecha="m-aj" type="button">Fechar</button></div>
+<div class="modal" id="m-aj" hidden><div class="pr" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="pr-cab"><h2 id="settings-title">Configurações</h2><button class="fechar" data-fecha="m-aj" type="button">Fechar</button></div>
+  <section class="settings-section"><h3>Aparência e identidade</h3>
+    <div class="settings-grid">
+      <div class="campo"><label class="rot" for="pref-accent">Cor de destaque</label><select id="pref-accent"><option value="forest">Floresta</option><option value="ocean">Oceano</option><option value="clay">Argila</option><option value="violet">Ametista</option><option value="custom">Personalizada</option></select></div>
+      <div class="campo"><label class="rot" for="pref-color">Cor personalizada</label><input id="pref-color" type="color" value="#5f6f34" aria-label="Escolher cor de destaque personalizada"><span class="mini">Ative “Personalizada” na lista acima.</span></div>
+      <div class="campo"><label class="rot" for="pref-font">Tipografia dos títulos</label><select id="pref-font"><option value="editorial">Editorial</option><option value="system">Sistema</option></select></div>
+      <div class="campo"><label class="rot" for="pref-size">Tamanho do texto</label><select id="pref-size"><option value="normal">Padrão</option><option value="large">Maior</option><option value="largest">O maior</option></select></div>
+      <div class="campo"><label class="rot" for="pref-density">Espaçamento da interface</label><select id="pref-density"><option value="comfortable">Confortável</option><option value="compact">Compacto</option></select></div>
+      <div class="campo"><label class="rot" for="pref-motion">Movimento da interface</label><select id="pref-motion"><option value="system">Seguir sistema</option><option value="reduced">Reduzido</option></select></div>
+    </div>
+    <button class="btn-s settings-reset" id="pref-reset" type="button">Restaurar aparência padrão</button>
+    <p class="mini" id="pref-status" role="status" aria-live="polite">Preferências salvas neste navegador. Os parâmetros do modelo ficam no Modo Científico.</p>
+  </section>
+  <section class="settings-section"><h3>Visualização da simulação</h3>
   <div class="campos">
     <div class="campo"><label class="rot" for="aj-vel">Velocidade da animação (ms por mês)</label><div class="faixa"><input type="range" id="aj-vel" min="40" max="400" step="20"><output id="o-vel" class="num"></output></div></div>
     <div class="campo"><label class="rot" for="aj-exag">Exagero do diâmetro na cena 3D</label><div class="faixa"><input type="range" id="aj-exag" min="1" max="3" step="0.1"><output id="o-exag" class="num"></output></div></div>
     <div class="campo"><label class="rot" for="aj-part"><input type="checkbox" id="aj-part"> Mostrar folhas caindo nos eventos</label></div>
-    <p class="mini">Os ajustes mudam só a visualização. A simulação não é alterada.</p>
+    <p class="mini">Esses ajustes mudam só a visualização. Para alterar entradas científicas, use o Modo Científico.</p>
   </div>
+  </section>
+</div></div>
+<div class="modal" id="m-about" hidden><div class="pr" role="dialog" aria-modal="true" aria-labelledby="about-title">
+  <div class="pr-cab"><h2 id="about-title">Referências e créditos</h2><button class="fechar" data-fecha="m-about" type="button">Fechar</button></div>
+  <section class="settings-section"><h3>Projeto</h3>
+    <dl class="about-credit"><dt>Autoria</dt><dd>Bernardo Teixeira de Castro</dd><dt>Orientação</dt><dd>Álvaro Augusto Vieira Soares</dd><dt>Coorientação</dt><dd>Gabriela Cristina Costa Silva</dd><dt>Instituição</dt><dd>Universidade Federal de Uberlândia · Engenharia Florestal</dd></dl>
+  </section>
+  <section class="settings-section"><h3>Referências do modelo e da implementação</h3><div id="about-references"></div>
+    <p class="mini">Outras fontes e a proveniência dos dados aparecem nos módulos do Laboratório 3-PG e no Material do TCC. Mapeamentos ainda não confirmados permanecem identificados como pendentes.</p>
+  </section>
 </div></div>
 
 <div class="aviso-explicar" id="aviso-explicar" hidden><span>Modo explicar ligado: toque em qualquer parte da tela para ver o que ela significa.</span><button id="aviso-sair" type="button">Sair</button></div>
@@ -692,8 +762,79 @@ const C_ = { oliva: "#5f6f34", oliva2: "#9aa56d", terra: "#8a5a36", argila: "#c1
 
 let E = { sitio: "IND", mat: "A1", agua: "LOC", fert: 100, d: 0, freq: "P1", epoca: 1, comp: "O", r: 0, m: 0, ag: "" };
 let AJ = { vel: 110, exag: 1.6, part: true };
+const UI_PREFS_KEY = "akademia.ui.preferences.v1";
+const UI_PALETTES = { forest: "#5f6f34", ocean: "#315f78", clay: "#8a5a36", violet: "#694e90" };
+const UI_PREFS_DEFAULT = { accent: "forest", customColor: "#5f6f34", font: "editorial", size: "normal", density: "comfortable", motion: "system" };
+let uiPrefs = { ...UI_PREFS_DEFAULT }, uiPrefsStorageAvailable = true;
 let R = null, tAtual = 0;
 const fmt = (x, d = 1) => Number.isFinite(x) ? x.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) : "–";
+function loadUiPrefs() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(UI_PREFS_KEY) || "{}");
+    const allowed = {
+      accent: [...Object.keys(UI_PALETTES), "custom"],
+      font: ["editorial", "system"], size: ["normal", "large", "largest"],
+      density: ["comfortable", "compact"], motion: ["system", "reduced"]
+    };
+    for (const [key, values] of Object.entries(allowed)) if (values.includes(stored[key])) uiPrefs[key] = stored[key];
+    if (typeof stored.customColor === "string" && /^#[\da-f]{6}$/i.test(stored.customColor)) uiPrefs.customColor = stored.customColor;
+  } catch (error) {
+    uiPrefsStorageAvailable = false;
+  }
+}
+function relativeLuminance(hex) {
+  const channels = hex.slice(1).match(/.{2}/g).map(channel => parseInt(channel, 16) / 255)
+    .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+function contrastFor(hex) {
+  return relativeLuminance(hex) > 0.179 ? "#23271f" : "#ffffff";
+}
+function isReadableAccent(hex) {
+  const luminance = relativeLuminance(hex), background = relativeLuminance("#f6f6f1");
+  return (background + 0.05) / (luminance + 0.05) >= 5;
+}
+function applyUiPrefs() {
+  const root = document.documentElement;
+  const accent = uiPrefs.accent === "custom" ? uiPrefs.customColor : UI_PALETTES[uiPrefs.accent];
+  root.style.setProperty("--oliva", accent);
+  root.style.setProperty("--oliva-2", `color-mix(in srgb, ${accent} 48%, white)`);
+  root.style.setProperty("--oliva-3", `color-mix(in srgb, ${accent} 16%, white)`);
+  root.style.setProperty("--oliva-contrast", contrastFor(accent));
+  root.dataset.size = uiPrefs.size;
+  root.dataset.density = uiPrefs.density;
+  root.dataset.headingFont = uiPrefs.font;
+  const reduceMotion = uiPrefs.motion === "reduced" || (uiPrefs.motion === "system" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  root.dataset.motion = reduceMotion ? "reduced" : "standard";
+  const controls = {
+    "pref-accent": uiPrefs.accent, "pref-color": uiPrefs.customColor, "pref-font": uiPrefs.font,
+    "pref-size": uiPrefs.size, "pref-density": uiPrefs.density, "pref-motion": uiPrefs.motion
+  };
+  for (const [id, value] of Object.entries(controls)) {
+    const control = document.getElementById(id);
+    if (control) control.value = value;
+  }
+  document.getElementById("pref-color").disabled = uiPrefs.accent !== "custom";
+  const status = document.getElementById("pref-status");
+  if (status && !uiPrefsStorageAvailable) status.textContent = "A aparência pode ser ajustada, mas o navegador bloqueou o armazenamento local.";
+}
+function saveUiPrefs() {
+  const status = document.getElementById("pref-status");
+  try {
+    localStorage.setItem(UI_PREFS_KEY, JSON.stringify(uiPrefs));
+    uiPrefsStorageAvailable = true;
+    status.textContent = "Preferências aplicadas e salvas neste navegador.";
+  } catch (error) {
+    uiPrefsStorageAvailable = false;
+    status.textContent = "A aparência foi aplicada nesta visita, mas o navegador bloqueou o salvamento local.";
+  }
+}
+function changeUiPref(key, value) {
+  uiPrefs[key] = value;
+  applyUiPrefs();
+  saveUiPrefs();
+}
+loadUiPrefs();
 
 // ---------- texturas de madeira (procedurais) ----------
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -1079,6 +1220,20 @@ function atualizar(ui = true) { window.Curso3PG?.invalidateRun?.(); simular(); i
 document.getElementById("bt-play").onclick = () => timer ? parar() : tocar(tAtual >= R.c.Wf.length - 1);
 document.getElementById("mes").oninput = e => { parar(); tAtual = +e.target.value; mostrar(); };
 document.getElementById("bt-simular").onclick = () => { atualizar(); tocar(true); };
+const launchStart = document.getElementById("launch-start");
+const launchMenu = document.getElementById("launch-menu");
+launchStart.onclick = () => {
+  launchStart.hidden = true;
+  launchMenu.hidden = false;
+  launchStart.setAttribute("aria-expanded", "true");
+  launchMenu.querySelector("[data-start-mode]").focus();
+};
+document.getElementById("launch-back").onclick = () => {
+  launchMenu.hidden = true;
+  launchStart.hidden = false;
+  launchStart.setAttribute("aria-expanded", "false");
+  launchStart.focus();
+};
 function selecionarModo(mode) {
   document.body.dataset.mode = mode;
   document.getElementById("mode-select").value = mode;
@@ -1099,20 +1254,65 @@ document.querySelectorAll("[data-start-mode]").forEach(button => button.addEvent
   selecionarModo(button.dataset.startMode);
   document.body.dataset.started = "true";
   document.getElementById("launch-screen").hidden = true;
+  launchMenu.hidden = true;
+  launchStart.hidden = false;
+  launchStart.setAttribute("aria-expanded", "false");
   selecionarVista("model");
 }));
 document.getElementById("mode-select").onchange = event => selecionarModo(event.target.value);
 document.getElementById("mode-home").onclick = () => {
   document.getElementById("launch-screen").hidden = false;
   document.body.removeAttribute("data-started");
+  launchMenu.hidden = true;
+  launchStart.hidden = false;
+  launchStart.setAttribute("aria-expanded", "false");
+  launchStart.focus();
 };
 document.querySelectorAll("[data-workspace-view]").forEach(button => button.addEventListener("click", () => selecionarVista(button.dataset.workspaceView)));
 
 // ---------- modais ----------
-const abrir = id => { document.getElementById(id).hidden = false; }, fechar = id => { document.getElementById(id).hidden = true; };
+const abrir = id => {
+  document.querySelectorAll(".modal").forEach(modal => { modal.hidden = true; });
+  document.getElementById(id).hidden = false;
+}, fechar = id => { document.getElementById(id).hidden = true; };
 document.querySelectorAll("[data-fecha]").forEach(b => b.onclick = () => fechar(b.dataset.fecha));
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.hidden = true; }));
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if (document.querySelector(".modal:not([hidden])")) document.querySelectorAll(".modal").forEach(m => m.hidden = true); else if (typeof modoExplicar === "function" && explicando) modoExplicar(false); } });
+function abrirConfiguracoes() {
+  const v = document.getElementById("aj-vel"), x = document.getElementById("aj-exag"), p = document.getElementById("aj-part");
+  v.value = AJ.vel; x.value = AJ.exag; p.checked = AJ.part;
+  document.getElementById("o-vel").textContent = AJ.vel;
+  document.getElementById("o-exag").textContent = fmt(AJ.exag, 1) + "×";
+  abrir("m-aj");
+  document.getElementById("pref-accent").focus();
+}
+["bt-ajustes", "bt-config", "launch-settings"].forEach(id => document.getElementById(id).onclick = abrirConfiguracoes);
+["bt-about", "launch-about"].forEach(id => document.getElementById(id).onclick = () => {
+  abrir("m-about");
+  document.querySelector("#m-about [data-fecha]").focus();
+});
+document.getElementById("pref-accent").onchange = event => changeUiPref("accent", event.target.value);
+document.getElementById("pref-color").onchange = event => {
+  const chosenColor = event.target.value;
+  if (!isReadableAccent(chosenColor)) {
+    applyUiPrefs();
+    document.getElementById("pref-status").textContent = "Escolha uma cor mais escura para manter o contraste do texto.";
+    return;
+  }
+  uiPrefs.customColor = chosenColor;
+  uiPrefs.accent = "custom";
+  applyUiPrefs();
+  saveUiPrefs();
+};
+document.getElementById("pref-font").onchange = event => changeUiPref("font", event.target.value);
+document.getElementById("pref-size").onchange = event => changeUiPref("size", event.target.value);
+document.getElementById("pref-density").onchange = event => changeUiPref("density", event.target.value);
+document.getElementById("pref-motion").onchange = event => changeUiPref("motion", event.target.value);
+document.getElementById("pref-reset").onclick = () => {
+  uiPrefs = { ...UI_PREFS_DEFAULT };
+  applyUiPrefs();
+  saveUiPrefs();
+};
 document.getElementById("bt-exportar").onclick = () => {
   const { c, t, datas, idade } = R, cols = [["Wf", "Wf_tha"], ["Ws", "Ws_tha"], ["Wr", "Wr_tha"], ["lai", "IAF"], ["dbh", "DAP_cm"], ["vol", "vol_m3ha"], ["N", "arv_ha"], ["asw", "ASW_mm"], ["npp", "NPP_tha"], ["transp", "transp_mm"], ["alpha", "alpha_ef"], ["etaR", "etaR"], ["compU", "U_ef"], ["mortInd", "mortos_dano"]];
   const cab = ["idade_meses", "data", ...cols.flatMap(([, n]) => [n + "_referencia", n + "_atual"]), "removido_tha"].join(";");
@@ -1122,8 +1322,6 @@ document.getElementById("bt-exportar").onclick = () => {
 document.getElementById("bt-copiar").onclick = () => { const ta = document.getElementById("csv");
   navigator.clipboard?.writeText(ta.value).then(() => document.getElementById("copiado").textContent = "Tabela copiada.", () => { ta.select(); document.getElementById("copiado").textContent = "Texto selecionado: use Ctrl+C."; })
     ?? (ta.select(), document.getElementById("copiado").textContent = "Texto selecionado: use Ctrl+C."); };
-document.getElementById("bt-ajustes").onclick = () => { const v = document.getElementById("aj-vel"), x = document.getElementById("aj-exag"), p = document.getElementById("aj-part");
-  v.value = AJ.vel; x.value = AJ.exag; p.checked = AJ.part; document.getElementById("o-vel").textContent = AJ.vel; document.getElementById("o-exag").textContent = fmt(AJ.exag, 1) + "×"; abrir("m-aj"); };
 document.getElementById("aj-vel").oninput = e => { AJ.vel = +e.target.value; document.getElementById("o-vel").textContent = AJ.vel; if (timer) tocar(false); };
 document.getElementById("aj-exag").oninput = e => { AJ.exag = +e.target.value; document.getElementById("o-exag").textContent = fmt(AJ.exag, 1) + "×"; atualizar3D(); };
 document.getElementById("aj-part").onchange = e => { AJ.part = e.target.checked; atualizar3D(); };
@@ -1323,6 +1521,36 @@ addEventListener("scroll", agendarFocoTour, { passive: true });
 addEventListener("resize", agendarFocoTour);
 addEventListener("resize", () => R && graficos());
 
+function renderAboutReferences() {
+  const container = document.getElementById("about-references");
+  const sources = window.Curso3PG?.SOURCES || [];
+  if (!sources.length) {
+    const message = document.createElement("p");
+    message.className = "mini";
+    message.textContent = "As referências do modelo não foram carregadas. Consulte a aba Referências do Laboratório 3-PG.";
+    container.append(message);
+    return;
+  }
+  for (const source of sources) {
+    const article = document.createElement("article");
+    article.className = "about-reference";
+    const kind = document.createElement("span");
+    kind.className = "reference-kind";
+    kind.textContent = source.kind;
+    const citation = document.createElement("p");
+    citation.textContent = source.citation;
+    const note = document.createElement("small");
+    note.textContent = source.note;
+    article.append(kind, citation, note);
+    container.append(article);
+  }
+}
+applyUiPrefs();
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+if (motionPreference.addEventListener) motionPreference.addEventListener("change", () => {
+  if (uiPrefs.motion === "system") applyUiPrefs();
+});
+renderAboutReferences();
 document.getElementById("flow-content").innerHTML = window.Curso3PG.renderCoreFlowchart();
 selecionarModo("learn");
 selecionarVista("model");
