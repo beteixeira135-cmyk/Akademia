@@ -1,12 +1,17 @@
 """Testes automatizados do pipeline experimental (rodar após run_experimentos.py, indicadores.py e o
 script R r_check/rodar_controles_r3pg.R).   cd experimentos && python3 -m pytest -q testes/"""
 from pathlib import Path
+import os
 import numpy as np
 import pandas as pd
 import pytest
 
 S = Path(__file__).resolve().parents[1] / "saida"
 RC = Path(__file__).resolve().parents[1] / "r_check"
+import sys
+sys.path.insert(0, str(RC.parent))
+from clones import P_CALDEIRA, params
+from r_check.proveniencia import referencia_atual
 
 
 @pytest.fixture(scope="module")
@@ -16,9 +21,11 @@ def M():
 
 @pytest.fixture(scope="module")
 def D():
-    return pd.read_csv(S / "mensal.csv.gz", usecols=["id", "date", "mes_ref", "biom_foliage", "biom_stem", "biom_root",
+    mensal = Path(os.environ.get("TCC_MENSAL_CSV", str(S / "mensal.csv.gz")))
+    return pd.read_csv(mensal, usecols=["id", "date", "mes_ref", "biom_foliage", "biom_stem", "biom_root",
                                                      "lai", "sla", "biom_defol", "wf_pre_defol", "defol_frac",
-                                                     "biom_incr_foliage", "biom_loss_foliage", "stems_n", "volume", "asw"])
+                                                     "biom_incr_foliage", "biom_loss_foliage", "stems_n", "volume", "asw",
+                                                     "dbh"])
 
 
 def test_ids_unicos_e_completos(M, D):
@@ -27,10 +34,51 @@ def test_ids_unicos_e_completos(M, D):
     assert (D.groupby("id").size().groupby(M.set_index("id").material).nunique() == 1).all()
 
 
-def test_controles_identicos_ao_r3pg_original():
-    r = pd.read_csv(RC / "resultado_crosscheck.csv")
-    assert (r.pares == r.pares.iloc[0]).all() and r.pares.iloc[0] > 20000
-    assert r.max_dif_rel.max() < 1e-10
+def test_parametros_r3pg_refletem_dossel_atual():
+    tabela = pd.read_csv(RC / "parametros_r3pg.csv").set_index("parameter")
+    for parametro in ("pFS2", "gammaF1", "gammaF0"):
+        for material in ("C1", "C2", "C3", "C4", "C5"):
+            assert tabela.loc[parametro, material] == params(material)[parametro]
+            assert tabela.loc[parametro, material] == P_CALDEIRA[parametro][0]
+
+
+def test_controles_a1_conferem_com_r3pg(D):
+    controles = pd.read_csv(RC / "controles.csv")
+    ids = set(controles.loc[controles.material == "A1", "id"])
+    assert len(ids) == 75
+    r = pd.read_csv(RC / "r3pg_controles.csv")
+    r = r[r.id.isin(ids)].pivot_table(index=["id", "date"], columns="variable", values="value").reset_index()
+    port = D[D.id.isin(ids)].copy()
+    port["date"] = port.date.astype(str)
+    pares = r.merge(port, on=["id", "date"], suffixes=("_r3pg", "_port"), validate="one_to_one")
+    assert len(pares) == 6375
+    for variavel in ("biom_stem", "biom_foliage", "biom_root", "volume", "lai", "dbh"):
+        ref = pares[f"{variavel}_r3pg"].to_numpy(float)
+        atual = pares[f"{variavel}_port"].to_numpy(float)
+        validos = np.abs(ref) > 1e-12
+        assert np.max(np.abs(atual[validos] - ref[validos]) / np.abs(ref[validos])) < 2e-13
+
+
+def test_crosscheck_integral_exige_hash_atual(request):
+    referencia = pd.read_csv(RC / "r3pg_controles.csv")
+    if not referencia_atual(referencia, RC / "parametros_r3pg.csv"):
+        pytest.skip("saída histórica sem hash dos parâmetros atuais; reexecute o script R")
+    D = request.getfixturevalue("D")
+    controles = pd.read_csv(RC / "controles.csv")
+    ids = set(controles.id)
+    r = referencia[referencia.id.isin(ids)].pivot_table(
+        index=["id", "date"], columns="variable", values="value"
+    ).reset_index()
+    port = D[D.id.isin(ids)].copy()
+    port["date"] = port.date.astype(str)
+    pares = r.merge(port, on=["id", "date"], suffixes=("_r3pg", "_port"), validate="one_to_one")
+    assert len(ids) == 308
+    assert len(pares) == 28277
+    for variavel in ("biom_stem", "biom_foliage", "biom_root", "volume", "lai", "dbh"):
+        ref = pares[f"{variavel}_r3pg"].to_numpy(float)
+        atual = pares[f"{variavel}_port"].to_numpy(float)
+        validos = np.abs(ref) > 1e-12
+        assert np.max(np.abs(atual[validos] - ref[validos]) / np.abs(ref[validos])) < 2e-13
 
 
 def test_eventos_somente_nos_meses_previstos(M, D):

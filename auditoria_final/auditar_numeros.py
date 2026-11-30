@@ -1,12 +1,14 @@
 """Auditoria: cada número citado no TCC é recalculado a partir das saídas e comparado ao texto (arredondado como no texto)."""
-import json, sys, re
+import json, os, sys, re
 from pathlib import Path
 import numpy as np, pandas as pd
 RAIZ = Path(__file__).resolve().parents[1]
 X = RAIZ / "experimentos"; S = X / "saida"; CB = RAIZ / "calibracao" / "saida"; BB = S / "biomas"
 MODELO = RAIZ / "modelo"; sys.path.insert(0, str(X))
 sys.path.insert(0, str(RAIZ / "cenarios"))
+from r_check.proveniencia import referencia_atual
 from parametros_caldeira_r3pg import P as P_CALDEIRA
+MENSAL = Path(os.environ.get("TCC_MENSAL_CSV", str(S / "mensal.csv.gz")))
 R = pd.read_csv(S / "indicadores_por_tratamento.csv")
 ADV = pd.read_csv(S / "auditoria_adversarial.csv")
 L = R[(R.experimento == "LOCAL") & (R.nivel_FR == "F100")]
@@ -15,7 +17,8 @@ C = pd.read_csv(S / "controles_solo_local.csv").set_index(["sitio", "mat"])
 K = pd.read_csv(S / "estatisticas/D_kfold_resumo.csv"); G = pd.read_csv(S / "estatisticas/D_kfold_por_grupo.csv")
 IMP = pd.read_csv(S / "estatisticas/C_importancia_variaveis.csv"); TC = pd.read_csv(S / "estatisticas/C_metamodelo_validacao_cruzada.csv")
 A = pd.read_csv(S / "estatisticas/A_verificacao.csv"); MOR = pd.read_csv(S / "sensibilidade_morris_A1_3sitios.csv")
-RC = pd.read_csv(X / "r_check" / "resultado_crosscheck.csv")
+R3PG_RAW = pd.read_csv(X / "r_check" / "r3pg_controles.csv")
+R3PG_ATUAL = referencia_atual(R3PG_RAW, X / "r_check" / "parametros_r3pg.csv")
 VPD = pd.read_csv(S / "analise_vpd_rh2m.csv")
 Q1 = pd.read_csv(S / "Q1_Q4_agua_vs_fertilidade.csv"); DEC = pd.read_csv(S / "sensibilidade_decomposicao_fatorial.csv")
 Q3 = pd.read_csv(S / "Q3_FR_exploratorio.csv", header=[0, 1], index_col=[0, 1])["perda_volume_k72"]
@@ -31,9 +34,57 @@ def chk_cond(rot, texto, calc, passou):
 chk("total de tratamentos", 2408, len(M), 0); chk("bloco solo", 1344, (M.experimento == "E1-E6").sum(), 0)
 chk("bloco local", 912, (M.experimento == "LOCAL").sum(), 0); chk("controles", 308, (M.desfolha == 0).sum(), 0)
 # verificação
-chk("pares por variável r3PG", 23873, RC.pares.min(), 0)
-_max_dif_rel_r3pg = float(RC.max_dif_rel.max())
-chk_cond("diferença relativa máx r3PG < 2e-13", 2e-13, _max_dif_rel_r3pg, _max_dif_rel_r3pg < 2e-13)
+chk_cond("saída r3PG integral usa parâmetros vigentes", "hash presente e atual",
+         int(R3PG_ATUAL), R3PG_ATUAL)
+_r3pg_mensal = pd.read_csv(MENSAL, usecols=["id", "date", "biom_stem", "biom_foliage", "biom_root", "volume", "lai", "dbh"])
+_r3pg_mensal["date"] = _r3pg_mensal.date.astype(str)
+_r3pg_pivot = R3PG_RAW.pivot_table(index=["id", "date"], columns="variable", values="value").reset_index()
+_r3pg_vars = ["biom_stem", "biom_foliage", "biom_root", "volume", "lai", "dbh"]
+_r3pg_controles = pd.read_csv(X / "r_check" / "controles.csv")
+_r3pg_a1_ids = set(_r3pg_controles.loc[_r3pg_controles.material == "A1", "id"])
+_r3pg_a1 = _r3pg_pivot[_r3pg_pivot.id.isin(_r3pg_a1_ids)].merge(
+    _r3pg_mensal[_r3pg_mensal.id.isin(_r3pg_a1_ids)], on=["id", "date"], suffixes=("_r3pg", "_port")
+)
+chk("controles A1 comparados ao r3PG", 75, len(_r3pg_a1_ids), 0)
+chk("pares por variável r3PG A1", 6375, len(_r3pg_a1), 0)
+_a1_metricas = []
+for _v in _r3pg_vars:
+    _y = _r3pg_a1[f"{_v}_r3pg"].to_numpy(float)
+    _yh = _r3pg_a1[f"{_v}_port"].to_numpy(float)
+    _e = _yh - _y
+    _validos = np.abs(_y) > 1e-12
+    _a1_metricas.append({
+        "R2": 1 - (_e ** 2).sum() / ((_y - _y.mean()) ** 2).sum(),
+        "r": np.corrcoef(_y, _yh)[0, 1],
+        "RQEM_pct": 100 / _y.mean() * np.sqrt((_e ** 2).mean()),
+        "vies_pct": 100 * _e.mean() / _y.mean(),
+        "max_dif_rel": np.max(np.abs(_e[_validos]) / np.abs(_y[_validos])),
+    })
+_a1_stats = pd.DataFrame(_a1_metricas)
+chk_cond("R² mínimo A1 arredonda para 1,000000", 1.0, _a1_stats.R2.min(), _a1_stats.R2.min() >= 0.9999995)
+chk_cond("r mínimo A1 arredonda para 1,000000", 1.0, _a1_stats.r.min(), _a1_stats.r.min() >= 0.9999995)
+chk_cond("RQEM máximo A1 ≤ 2,1e-13%", 2.1e-13, _a1_stats.RQEM_pct.max(), _a1_stats.RQEM_pct.max() <= 2.1e-13)
+chk_cond("viés absoluto máximo A1 ≤ 6,5e-15%", 6.5e-15, _a1_stats.vies_pct.abs().max(),
+         _a1_stats.vies_pct.abs().max() <= 6.5e-15)
+chk_cond("diferença relativa máxima A1 ≤ 5,03e-15", 5.03e-15, _a1_stats.max_dif_rel.max(),
+         _a1_stats.max_dif_rel.max() <= 5.03e-15)
+if R3PG_ATUAL:
+    _r3pg_ids = set(_r3pg_controles.id)
+    _r3pg_full = _r3pg_pivot[_r3pg_pivot.id.isin(_r3pg_ids)].merge(
+        _r3pg_mensal[_r3pg_mensal.id.isin(_r3pg_ids)], on=["id", "date"], suffixes=("_r3pg", "_port")
+    )
+    chk("controles r3PG com parâmetros atuais", 308, len(_r3pg_ids), 0)
+    chk("pares por variável r3PG atual", 28277, len(_r3pg_full), 0)
+    _full_rel = []
+    for _v in _r3pg_vars:
+        _y = _r3pg_full[f"{_v}_r3pg"].to_numpy(float)
+        _yh = _r3pg_full[f"{_v}_port"].to_numpy(float)
+        _validos = np.abs(_y) > 1e-12
+        _full_rel.append(np.max(np.abs(_yh[_validos] - _y[_validos]) / np.abs(_y[_validos])))
+    chk_cond("diferença relativa máxima r3PG atual < 2e-13", 2e-13, max(_full_rel), max(_full_rel) < 2e-13)
+else:
+    chk_cond("crosscheck C1–C5 com parâmetros atuais", "pendente: reexecutar r3PG",
+             0.0, False)
 _r2_vba_min = float(A[A.comparacao.str.contains("VBA")].R2.min())
 chk_cond("R2 VBA mínimo >= 0,9996", 0.9996, _r2_vba_min, _r2_vba_min >= 0.9996)
 chk("RQEM VBA máx < 0,14", 0.13, A[A.comparacao.str.contains("VBA")].RQEM_pct.max(), 2)
