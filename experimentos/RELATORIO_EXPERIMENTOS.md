@@ -3,11 +3,13 @@
 
 > Todos os números deste relatório vêm dos arquivos em `saida/`. Não há réplicas: o delineamento é determinístico, e nenhuma diferença é chamada de "significativa".
 
+> **Ressalva de auditoria (30/11/2026):** esta é uma execução histórica, anterior à correção dos parâmetros de dossel dos clones C1–C5. A saída r3PG salva não registra a versão da tabela de parâmetros; seus resultados agregados não verificam a parametrização atual. A comparação reproduzida para A1 continua válida (75 controles); C1–C5 aguardam nova execução do r3PG.
+
 ## 0. O que foi executado
 | Item | Situação |
 |---|---|
 | Modelo | r3PG v0.1.7 (3-PGpjs), port Python verificado + módulo de desfolha v1 |
-| Verificação contra o r3PG original (R 4.3.3, compilado do código-fonte; 7/7 testes oficiais passam) | **260 controles da matriz idênticos**: diferença relativa máxima de 5×10⁻¹⁵ em 23.873 pares mês-variável |
+| Verificação histórica contra o r3PG original (R 4.3.3, execução de 30/10; 7/7 testes oficiais passaram) | **260 controles no registro histórico**; não comprova C1–C5 com os parâmetros atuais |
 | Tratamentos | **1.496** (1.344 da matriz E1–E6, 120 do E2 exploratório e 32 complementares) |
 | Testes automatizados | 28 do módulo + 8 do pipeline, todos aprovados |
 | Clima | NASA POWER diário 2015–2024 (API, com cabeçalho): Indianópolis, Telêmaco Borba, Imperatriz; Campo Verde 2006–2008 só para o confronto com a literatura |
@@ -133,12 +135,12 @@ Perda relativa (%) em relação ao controle. P1 = pulso único; P2 = meses 12 e 
 ## 8. Parecer — o que já é validável
 | Nível | Situação |
 |---|---|
-| **Verificação de código** | **Concluída.** Equivalência com o r3PG original, conservação de massa, calendário, ausência de dupla aplicação, 0% = controle, não negatividade, testes de mutação. |
+| **Verificação de código** | **Parcial.** A1 foi comparado com o r3PG em 75 controles; conservação de massa, calendário, ausência de dupla aplicação, 0% = controle, não negatividade e testes de mutação passaram. C1–C5 aguardam crosscheck com parâmetros atuais. |
 | **Plausibilidade biológica** | **Parcial.** Perdas crescem com intensidade e frequência e há recuperação foliar. Mas: LAI implausível em Borges, compensação hídrica sem contrapartida fisiológica, ausência de reservas e de mortalidade. |
 | **Validação externa secundária** | **Não alcançada.** Um único estudo com híbridos e 100% de desfolha, que fica fora do domínio do módulo; o resultado depende da fração residual. |
 | **Validação local** | **Inexistente.** Não há inventário de Indianópolis. É uma proposta futura, condicionada ao mestrado na UNIR, que ainda não está autorizado nem financiado. |
 
-**O que dá para defender no TCC II:** o módulo está verificado e se comporta de forma coerente com a estrutura do 3-PG. No caso principal, a perda de volume na rotação é de 1,7 a 17,3% conforme intensidade e frequência. A perda é pouco sensível ao solo e muito sensível à parametrização do material e à intensidade/frequência. Os mecanismos ausentes (reservas, compensação fisiológica, mortalidade) são as principais lacunas para a próxima versão.
+**O que dá para defender no TCC II:** a implementação foi comparada ao r3PG nos 75 controles A1 e passou pelas verificações de conservação de massa, calendário, ausência de dupla aplicação, 0% = controle e não negatividade. A equivalência dos clones C1–C5 com parâmetros atuais continua pendente. No caso principal, a perda de volume na rotação é de 1,7 a 17,3% conforme intensidade e frequência. A perda é pouco sensível ao solo e muito sensível à parametrização do material e à intensidade/frequência. Os mecanismos ausentes (reservas, compensação fisiológica, mortalidade) são as principais lacunas para a próxima versão.
 
 ## 9. Próximos passos sugeridos
 1. Restringir a comparação entre clones aos casos com LAI plausível, ou documentar o LAI de Borges como limitação central.

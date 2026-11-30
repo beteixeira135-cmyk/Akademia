@@ -3,8 +3,15 @@ total de tratamentos,2408.0,2408.0,True
 bloco solo,1344.0,1344.0,True
 bloco local,912.0,912.0,True
 controles,308.0,308.0,True
-pares por variável r3PG,23873.0,23873.0,True
-diferença relativa máx r3PG < 2e-13,2e-13,5.288160964744036e-15,True
+saída r3PG integral usa parâmetros vigentes,hash presente e atual,0.0,False
+controles A1 comparados ao r3PG,75.0,75.0,True
+pares por variável r3PG A1,6375.0,6375.0,True
+"R² mínimo A1 arredonda para 1,000000",1.0,1.0,True
+"r mínimo A1 arredonda para 1,000000",1.0,0.9999999999999999,True
+"RQEM máximo A1 ≤ 2,1e-13%",2.1e-13,2.018274090313156e-13,True
+"viés absoluto máximo A1 ≤ 6,5e-15%",6.5e-15,6.43781587479112e-15,True
+"diferença relativa máxima A1 ≤ 5,03e-15",5.03e-15,5.0296870702576416e-15,True
+crosscheck C1–C5 com parâmetros atuais,pendente: reexecutar r3PG,0.0,False
 "R2 VBA mínimo >= 0,9996",0.9996,0.9996391000639998,True
 "RQEM VBA máx < 0,14",0.13,0.13,True
 vol84 TB A1,429.0,429.0,True

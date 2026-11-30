@@ -3,7 +3,7 @@
 Estatísticas de avaliação — mesmas métricas de Castro et al. (artigo RNA Khaya): R², r(yŷ), RQEM %.
 Acrescidos: viés, viés %, MAE e teste F de Graybill (H0: β0 = 0 e β1 = 1) quando n permite.
 
-Bloco A — VERIFICAÇÃO: port × r3PG original (260 controles) e port × 3-PG Excel/VBA (r3PG tests).
+Bloco A — VERIFICAÇÃO: port × r3PG original (A1; inclui C1–C5 somente com referência atual) e port × 3-PG Excel/VBA.
 Bloco B — SIMULADO × OBSERVADO: Bertulio et al. (2008), valores absolutos (DAP, altura, volume por árvore)
           e perdas relativas. n pequeno, pares não independentes -> só descritivo.
 Bloco C — METAMODELO da resposta do simulador: floresta aleatória com validação cruzada k = 7 e
@@ -17,6 +17,7 @@ from scipy import stats
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI)); sys.path.insert(0, str(AQUI.parent / "modelo"))
+from r_check.proveniencia import referencia_atual  # noqa: E402
 S = AQUI / "saida"; OUT = S / "estatisticas"; OUT.mkdir(exist_ok=True)
 
 
@@ -26,8 +27,10 @@ def metricas(y, yh):
     r2 = 1 - (e ** 2).sum() / ((y - y.mean()) ** 2).sum() if np.var(y) > 0 else np.nan
     r = np.corrcoef(y, yh)[0, 1] if n > 2 and np.std(yh) > 0 else np.nan
     rqem = 100 / y.mean() * np.sqrt((e ** 2).mean())
+    valid = np.abs(y) > 1e-12
+    max_dif_rel = np.max(np.abs(e[valid]) / np.abs(y[valid])) if valid.any() else np.nan
     out = dict(n=n, R2=r2, r_yyhat=r, RQEM_pct=rqem, vies=e.mean(), vies_pct=100 * e.mean() / y.mean(),
-               MAE=np.abs(e).mean())
+               MAE=np.abs(e).mean(), max_dif_rel=max_dif_rel)
     if n >= 5 and np.std(yh) > 0:                     # Graybill (1976): y = β0 + β1·ŷ ; H0: β0=0, β1=1
         X = np.column_stack([np.ones(n), yh]); b, *_ = np.linalg.lstsq(X, y, rcond=None)
         res = y - X @ b; s2 = (res ** 2).sum() / (n - 2); d = b - np.array([0, 1])
@@ -40,13 +43,24 @@ def metricas(y, yh):
 RES = {}
 
 # ---------------- A1: port × r3PG original ----------------
-R = pd.read_csv(AQUI / "r_check/r3pg_controles.csv").pivot_table(index=["id", "date"], columns="variable",
-                                                                    values="value").reset_index()
+R_RAW = pd.read_csv(AQUI / "r_check/r3pg_controles.csv")
 D = pd.read_csv(S / "mensal.csv.gz", usecols=["id", "date", "biom_stem", "biom_foliage", "biom_root", "volume", "lai", "dbh"])
-J = R.merge(D, on=["id", "date"], suffixes=("_r3pg", "_port"))
 A = []
-for v in ["biom_stem", "biom_foliage", "biom_root", "volume", "lai", "dbh"]:
-    m = metricas(J[f"{v}_r3pg"], J[f"{v}_port"]); m.update(comparacao="port × r3PG original (R)", variavel=v); A.append(m)
+R = R_RAW.pivot_table(index=["id", "date"], columns="variable", values="value").reset_index()
+J = R.merge(D, on=["id", "date"], suffixes=("_r3pg", "_port"))
+controles = pd.read_csv(AQUI / "r_check/controles.csv")
+ids_a1 = set(controles.loc[controles.material == "A1", "id"])
+comparacoes_r3pg = [("port × r3PG original (A1; 75 controles)", J[J.id.isin(ids_a1)])]
+if referencia_atual(R_RAW, AQUI / "r_check/parametros_r3pg.csv"):
+    ids_controles = set(controles.id)
+    comparacoes_r3pg.insert(0, ("port × r3PG original (308 controles; parâmetros atuais)", J[J.id.isin(ids_controles)]))
+else:
+    print("AVISO: comparação integral com r3PG omitida; a saída R não comprova os parâmetros atuais.")
+for comparacao, dados in comparacoes_r3pg:
+    for v in ["biom_stem", "biom_foliage", "biom_root", "volume", "lai", "dbh"]:
+        m = metricas(dados[f"{v}_r3pg"], dados[f"{v}_port"])
+        m.update(comparacao=comparacao, variavel=v)
+        A.append(m)
 
 # ---------------- A2: port × 3-PG Excel/VBA ----------------
 vba = pd.read_csv(AQUI.parent / "modelo/testes/saida_comparacao_vba.csv")  # resumo já existente
